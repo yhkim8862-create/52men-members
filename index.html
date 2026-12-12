@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5E4DB2">
+<title>제52남전도회 회원·기도제목 관리</title>
+<meta name="description" content="제52남전도회 회원 정보와 부별 기도제목, 회비 작정 현황을 관리하는 전용 화면입니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235E4DB2'/><text x='32' y='43' font-size='30' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'>52</text></svg>">
+<style>
+:root{
+  --bg:#F5F4FB;
+  --card:#FFFFFF;
+  --card-2:#FBFAFF;
+  --primary:#5E4DB2;
+  --primary-deep:#4A3C94;
+  --accent:#7B68EE;
+  --soft:#EEEAFB;
+  --soft-2:#F4F1FE;
+  --ink:#1E1B2E;
+  --ink-2:#3A3552;
+  --muted:#736E8C;
+  --line:#E7E3F6;
+  --line-2:#F0EDFA;
+  --gold:#8A6412;
+  --gold-bg:#FFF7E4;
+  --gold-line:#F3DCA6;
+  --green:#1D7F58;
+  --green-bg:#E9F6F0;
+  --red:#B4453F;
+  --shadow:0 14px 36px rgba(70,54,140,.10), 0 2px 6px rgba(70,54,140,.05);
+  --shadow-sm:0 6px 18px rgba(70,54,140,.08);
+  --radius:20px;
+  --radius-sm:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 420px at 12% -8%, rgba(123,104,238,.16), transparent 60%),
+    radial-gradient(700px 380px at 92% 4%, rgba(94,77,178,.12), transparent 62%);
+}
+.hidden{display:none !important}
+button{font:inherit;color:inherit}
+a{color:var(--primary);text-decoration:none}
+::selection{background:#DCD4FB}
+
+/* ── lock ───────────────────────────────────────────── */
+.lock{
+  position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:28px 20px calc(28px + env(safe-area-inset-bottom));
+}
+.lock-card{
+  width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+  border-radius:26px;box-shadow:var(--shadow);padding:34px 28px 28px;text-align:center;
+}
+.lock-mark{
+  width:64px;height:64px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--primary),var(--accent));color:#fff;font-weight:800;font-size:24px;
+  letter-spacing:.5px;box-shadow:0 12px 26px rgba(94,77,178,.32);
+}
+.lock-card h1{margin:0 0 6px;font-size:20px;letter-spacing:-.3px}
+.lock-card .sub{margin:0 0 22px;color:var(--muted);font-size:13.5px}
+.field{display:block;text-align:left;margin-bottom:12px}
+.field span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+input,select,textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--card-2);
+  border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none;
+  transition:border-color .15s, box-shadow .15s, background .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(123,104,238,.16)}
+textarea{resize:vertical;min-height:84px;line-height:1.6}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;border-radius:12px;padding:11px 16px;font-weight:650;font-size:14px;
+  background:var(--primary);color:#fff;cursor:pointer;transition:transform .12s, box-shadow .15s, background .15s;
+}
+.btn:hover{background:var(--primary-deep)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn.block{width:100%}
+.btn.ghost{background:#fff;color:var(--primary);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft-2)}
+.btn.tiny{padding:6px 11px;font-size:12.5px;border-radius:10px;background:var(--soft);color:var(--primary);font-weight:650}
+.btn.tiny:hover{background:#E4DDFB}
+.btn.danger{background:#fff;color:var(--red);border-color:#F2D5D2}
+.btn.danger:hover{background:#FDEDEC}
+.lock-msg{min-height:18px;font-size:12.5px;color:var(--red);margin:4px 0 10px}
+.lock-note{margin:18px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.lock-note b{color:var(--ink-2);font-weight:600}
+
+/* ── app frame ──────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(245,244,251,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(140deg,var(--primary),var(--accent));color:#fff;font-weight:800;font-size:15px;
+  box-shadow:0 8px 18px rgba(94,77,178,.28);
+}
+.brand-text{min-width:0}
+.brand-text strong{display:block;font-size:15.5px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.icon-btn{
+  width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer;font-size:15px;transition:background .15s,border-color .15s;
+}
+.icon-btn:hover{background:var(--soft-2);border-color:#DCD4FB}
+.sync{font-size:11.5px;color:var(--muted);margin-right:6px;white-space:nowrap}
+
+.container{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:16px 18px 72px}
+
+.tabs{display:flex;gap:8px;margin:0 0 16px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 15px;
+  background:#fff;border:1px solid var(--line);color:var(--ink-2);font-size:13.5px;font-weight:650;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s,box-shadow .15s;
+}
+.tab:hover{border-color:#D8D0F7}
+.tab.on{background:linear-gradient(140deg,var(--primary),var(--accent));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(94,77,178,.26)}
+.tab .n{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--primary)}
+.tab.on .n{background:rgba(255,255,255,.24);color:#fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.card-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+.card-head h2{margin:0;font-size:15px;letter-spacing:-.2px}
+.card-head .count{font-size:12px;color:var(--muted);font-weight:600}
+.card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card-body{padding:16px 18px}
+.sec-title{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;letter-spacing:-.2px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+/* search + filters */
+.toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.search{position:relative}
+.search input{padding-left:40px;height:46px;border-radius:14px;background:#fff;box-shadow:var(--shadow-sm);border-color:var(--line)}
+.search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.55}
+.search .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:6px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{
+  border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  padding:7px 13px;font-size:12.5px;font-weight:620;cursor:pointer;transition:.15s;
+}
+.chip:hover{border-color:#D8D0F7}
+.chip.on{background:var(--soft);border-color:#CFC4F5;color:var(--primary)}
+.chip .n{color:var(--muted);font-weight:600;margin-left:3px}
+.chip.on .n{color:var(--accent)}
+
+/* birthday strip */
+.bday-strip{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(120deg,#FFFBEF,#FFF5DF);border:1px solid var(--gold-line);
+  border-radius:16px;padding:11px 14px;margin-bottom:14px;
+}
+.bday-strip .label{font-size:12.5px;font-weight:700;color:var(--gold);white-space:nowrap}
+.bday-strip .items{display:flex;gap:7px;flex-wrap:wrap}
+.bday-chip{
+  border:1px solid var(--gold-line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;
+  color:#6B4E0D;cursor:pointer;font-weight:620;
+}
+.bday-chip:hover{background:#FFF9EA}
+.bday-chip b{font-weight:700}
+.bday-chip .d{color:#A8801F;font-weight:700;margin-left:4px}
+
+/* member list */
+.member-list{display:flex;flex-direction:column}
+.member{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  background:transparent;border:0;border-bottom:1px solid var(--line-2);padding:13px 18px;transition:background .12s;
+}
+.member:last-child{border-bottom:0}
+.member:hover{background:var(--soft-2)}
+.member .avatar{
+  width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:15px;
+  background:var(--soft);color:var(--primary);
+}
+.member .m-main{min-width:0;flex:1}
+.member .m-name{display:flex;align-items:center;gap:6px;font-weight:680;font-size:14.5px;letter-spacing:-.2px}
+.member .m-name .role{font-size:11.5px;color:var(--muted);font-weight:600}
+.member .m-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.member .m-side{display:flex;align-items:center;gap:6px;flex:none}
+.badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.bu1{background:#EEEAFB;color:#5442A8}
+.bu2{background:#E8F0F7;color:#2F5E7E}
+.bu3{background:#F3EAF6;color:#7A4489}
+.bu0{background:#F0EFF5;color:#6B6880}
+.pill-bday{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--gold-bg);color:var(--gold);white-space:nowrap}
+.pill-bday.soon{background:#FDE9E4;color:#B4552F}
+.pill-count{font-size:11.5px;font-weight:650;border-radius:999px;padding:3px 9px;background:var(--soft-2);color:var(--muted);white-space:nowrap}
+.empty{padding:34px 18px;text-align:center;color:var(--muted);font-size:13px}
+
+/* member detail / forms (sheet) */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(30,24,60,.42);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet{
+  width:100%;max-width:660px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;
+  box-shadow:0 -10px 40px rgba(30,20,70,.28);animation:up .22s ease-out;
+}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px;background:#fff;border-bottom:1px solid var(--line-2)}
+.sheet-head h2{margin:0;font-size:18px;letter-spacing:-.4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sheet-head h2 .role{font-size:12.5px;font-weight:650;color:var(--muted)}
+.sheet-head .badges{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.sheet-head .close{margin-left:auto}
+.sheet-body{padding:16px 20px 20px}
+.sheet-foot{padding:0 20px calc(20px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.qbtn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border:1px solid var(--line);background:var(--card-2);border-radius:14px;padding:10px 6px;font-size:11.5px;
+  font-weight:650;color:var(--ink-2);cursor:pointer;text-align:center;transition:.15s;
+}
+.qbtn:hover{background:var(--soft-2);border-color:#D8D0F7}
+.qbtn .i{font-size:16px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0 0 18px}
+.info > div{background:var(--card-2);border:1px solid var(--line-2);border-radius:12px;padding:9px 12px;min-width:0}
+.info > div.wide{grid-column:1/-1}
+.info dt{font-size:11px;color:var(--muted);font-weight:650;margin-bottom:2px}
+.info dd{margin:0;font-size:13.5px;font-weight:600;word-break:break-word;color:var(--ink-2)}
+.info dd a{font-weight:650}
+.info dd.none{color:#A29DB6;font-weight:500}
+
+.prayer-block{border-top:1px solid var(--line-2);padding-top:14px}
+.pb-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pb-head h3{margin:0;font-size:14px;letter-spacing:-.2px}
+.pb-head .count{font-size:11.5px;color:var(--primary);background:var(--soft);border-radius:999px;padding:2px 8px;font-weight:700}
+.pb-head .right{margin-left:auto;display:flex;gap:6px}
+.prayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prayer{border:1px solid var(--line-2);background:var(--card-2);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.prayer .text{flex:1;font-size:13.3px;line-height:1.62;white-space:pre-wrap;word-break:break-word;color:var(--ink-2)}
+.prayer .idx{flex:none;font-size:11px;font-weight:700;color:var(--primary);background:#fff;border:1px solid var(--line);border-radius:8px;width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
+.prayer .tools{display:flex;gap:4px;flex:none}
+.tool{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.tool:hover{background:#fff;color:var(--primary)}
+.prayer-edit{display:flex;flex-direction:column;gap:8px;width:100%}
+.prayer-edit .row{display:flex;gap:6px;justify-content:flex-end}
+.add-box{border:1px dashed #D6CDF6;background:#FCFBFF;border-radius:14px;padding:12px;margin-top:10px}
+.add-box textarea{min-height:76px;background:#fff}
+.add-box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .wide{grid-column:1/-1}
+.form-note{font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+/* prayer (부별) view */
+.bu-block{margin-bottom:16px;overflow:hidden}
+.bu-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-2);background:var(--card-2)}
+.bu-head h3{margin:0;font-size:15px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.bu-head .stat{font-size:12px;color:var(--muted);font-weight:600}
+.bu-head .right{margin-left:auto;display:flex;gap:6px}
+.bu-row{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line-2)}
+.bu-row:last-child{border-bottom:0}
+.bu-who{flex:none;width:126px;min-width:0}
+.bu-who .nm{font-weight:680;font-size:14px;letter-spacing:-.2px;cursor:pointer;display:inline-block}
+.bu-who .nm:hover{color:var(--primary);text-decoration:underline}
+.bu-who .rl{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.bu-pray{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.bu-pray .item{display:flex;gap:7px;font-size:13px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.bu-pray .item .i{flex:none;color:var(--accent);font-weight:700;font-size:11.5px;margin-top:3px}
+.bu-pray .none{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#A29DB6;flex-wrap:wrap}
+.bu-pray .none .btn.tiny{color:var(--primary);background:var(--soft)}
+.bu-total{display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--card-2);border-top:1px solid var(--line-2);font-size:12px;color:var(--muted);font-weight:600}
+
+/* dues */
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow-sm)}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:5px}
+.stat .v{font-size:19px;font-weight:780;letter-spacing:-.6px;margin-top:6px}
+.stat .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+.stat.primary{background:linear-gradient(140deg,var(--primary),var(--accent));border-color:transparent;color:#fff;box-shadow:0 14px 30px rgba(94,77,178,.28)}
+.stat.primary .k,.stat.primary .s{color:rgba(255,255,255,.82)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}
+.bar-row .lab{font-size:12.5px;font-weight:650;color:var(--ink-2)}
+.bar{height:12px;border-radius:999px;background:var(--soft-2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b1{background:linear-gradient(90deg,#7B68EE,#5E4DB2)}
+.bar .b2{background:linear-gradient(90deg,#B9ADF2,#8C7BE4)}
+.bar-row .val{font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.dues{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+table.dues th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card-2)}
+table.dues td{padding:10px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+table.dues tr:last-child td{border-bottom:0}
+table.dues td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+table.dues td.none{color:#A29DB6}
+table.dues tfoot td{font-weight:750;background:var(--card-2);border-top:1px solid var(--line)}
+.name-cell{display:flex;align-items:center;gap:8px}
+.name-cell .badge{flex:none}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:90;opacity:0;pointer-events:none;
+  background:#2A2440;color:#fff;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:600;
+  box-shadow:0 12px 30px rgba(20,12,50,.32);transition:opacity .18s,transform .18s;max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+
+@media (max-width:720px){
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .member{padding:12px 14px;gap:10px}
+  .member .m-side .pill-count{display:none}
+  .member .m-side .pill-bday{display:none}
+  .bu-row{flex-direction:column;gap:6px;padding:12px 14px}
+  .bu-who{width:auto;display:flex;align-items:baseline;gap:8px}
+  .bu-who .rl{margin-top:0}
+  .container{padding:12px 14px 60px}
+  .topbar-in{padding:10px 14px}
+  .sheet{max-height:96vh;border-radius:22px 22px 0 0}
+  .sheet-head{padding:16px 16px 10px}
+  .sheet-body{padding:14px 16px 18px}
+  .sheet-foot{padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+  .form-grid{grid-template-columns:1fr}
+  .info{grid-template-columns:1fr}
+  .brand-text small{display:none}
+  .sync{display:none}
+  .card-body{padding:14px}
+  .bu-head{padding:12px 14px}
+}
+@media (max-width:420px){
+  .member .avatar{width:36px;height:36px;font-size:14px;border-radius:11px}
+  .qbtn{font-size:11px;padding:9px 4px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- ── 잠금 화면 ───────────────────────────────────── -->
+<div id="lock" class="lock">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-mark">52</div>
+    <h1>제52남전도회</h1>
+    <p class="sub">회원·기도제목 관리 · 비밀번호를 입력해 주세요</p>
+    <label class="field">
+      <span>공용 비밀번호</span>
+      <input id="lockCode" type="password" inputmode="text" placeholder="비밀번호" autocomplete="current-password" required>
+    </label>
+    <div class="lock-msg" id="lockMsg"></div>
+    <button class="btn block" id="lockBtn" type="submit">들어가기</button>
+    <p class="lock-note">회원 정보·기도제목은 <b>52남전도회 전용 Google Sheets</b>에만 저장되며 이 화면에는 담겨 있지 않습니다.</p>
+  </form>
+</div>
+
+<!-- ── 앱 ─────────────────────────────────────────── -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="brand-mark">52</div>
+        <div class="brand-text">
+          <strong>제52남전도회</strong>
+          <small>회원·기도제목 관리</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="sync" id="sync"></span>
+        <button class="icon-btn" id="reloadBtn" title="새로고침" aria-label="새로고침">↻</button>
+        <button class="icon-btn" id="codeBtn" title="비밀번호 변경" aria-label="비밀번호 변경">🔑</button>
+        <button class="icon-btn" id="logoutBtn" title="나가기" aria-label="나가기">⏻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-tab="members">👥 회원 관리 <span class="n" id="nMembers">0</span></button>
+      <button class="tab" data-tab="prayers">🙏 부별 기도제목</button>
+      <button class="tab" data-tab="dues">💰 회비 현황</button>
+    </nav>
+
+    <section id="view-members"></section>
+    <section id="view-prayers" class="hidden"></section>
+    <section id="view-dues" class="hidden"></section>
+
+    <p class="footer" id="footer"></p>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+"use strict";
+
+/* 배포 후 Apps Script 웹 앱 주소로 바꿉니다. */
+var API_URL = "https://script.google.com/macros/s/AKfycby3SqVDvGf3TMR3NyPDOtR9YyFFIZhJI-JQlAoD0rdMYhxiKK3SLOgQXGfVkBgj7ny4/exec";
+var CODE_KEY = "men52.code";
+var BU_ORDER = ["1부", "2부", "3부", "미배정"];
+
+var STATE = { code: "", data: null, tab: "members", bu: "전체", q: "", detail: null, editing: null, busy: false };
+
+/* ── 유틸 ─────────────────────────────────────────── */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function esc(v) {
+  return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function money(n) { return n === null || n === undefined ? "미입력" : Number(n).toLocaleString("ko-KR") + "원"; }
+function sum(arr) { return arr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0); }
+function todayKST() {
+  var s = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  var p = s.split("-");
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+function mmdd(bd) { return /^\d{4}-\d{2}-\d{2}$/.test(bd) ? bd.slice(5) : (bd || ""); }
+function nextBirthday(bd) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(bd)) return null;
+  var p = bd.split("-"), y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  var t = todayKST(), base = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  var next = new Date(t.getFullYear(), m - 1, d);
+  if (next < base) next = new Date(t.getFullYear() + 1, m - 1, d);
+  return { days: Math.round((next - base) / 86400000), year: next.getFullYear(), age: next.getFullYear() - y };
+}
+function toast(msg) {
+  var el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { el.classList.remove("on"); }, 2200);
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function (resolve, reject) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); resolve(); } catch (e) { reject(e); }
+    document.body.removeChild(ta);
+  });
+}
+function digits(s) { return String(s || "").replace(/[^0-9]/g, ""); }
+
+/* ── 서버 ─────────────────────────────────────────── */
+async function api(op, input) {
+  var res;
+  try {
+    res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ op: op, code: STATE.code, input: input || {} }),
+      redirect: "follow"
+    });
+  } catch (e) {
+    throw new Error("서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.");
+  }
+  var text = await res.text();
+  var json;
+  try { json = JSON.parse(text); } catch (e) { throw new Error("서버 응답을 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요."); }
+  if (!json.ok) throw new Error(json.error || "요청을 처리하지 못했습니다.");
+  return json.data;
+}
+
+async function reload(quiet) {
+  STATE.data = await api("data");
+  render();
+  if (!quiet) toast("최신 정보로 새로고침했습니다");
+}
+
+/* ── 데이터 도우미 ───────────────────────────────── */
+function members() { return (STATE.data && STATE.data.members) || []; }
+function prayers() { return (STATE.data && STATE.data.prayers) || []; }
+function memberById(id) { return members().filter(function (m) { return m.id === id; })[0] || null; }
+function prayersOf(id) { return prayers().filter(function (p) { return p.memberId === id; }); }
+function buMembers(bu) {
+  return members().filter(function (m) { return m.bu === bu; })
+    .sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+}
+function roleRank(role) {
+  var r = String(role || "");
+  if (r.indexOf("회장") >= 0 && r.indexOf("부") < 0) return 0;
+  if (r.indexOf("부장") >= 0) return 1;
+  if (r.indexOf("차장") >= 0) return 2;
+  if (r.indexOf("섬김") >= 0) return 3;
+  return 4;
+}
+function buCount(bu) { return bu === "전체" ? members().length : buMembers(bu).length; }
+
+/* ── 화면 ─────────────────────────────────────────── */
+function render() {
+  if (!STATE.data) return;
+  var meta = STATE.data.meta || {};
+  $("#nMembers").textContent = String(meta.memberCount || members().length);
+  $("#sync").textContent = (meta.stamp ? meta.stamp.slice(5) : "") + " 기준";
+  $("#footer").innerHTML = "제52남전도회 회원·기도제목 관리 · 회원 정보는 전용 Google Sheets에 저장됩니다" +
+    "<br>화면 v1.0" + (meta.stamp ? " · 데이터 " + esc(meta.stamp) + " 기준" : "");
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.classList.toggle("on", t.getAttribute("data-tab") === STATE.tab);
+  });
+  $("#view-members").classList.toggle("hidden", STATE.tab !== "members");
+  $("#view-prayers").classList.toggle("hidden", STATE.tab !== "prayers");
+  $("#view-dues").classList.toggle("hidden", STATE.tab !== "dues");
+  if (STATE.tab === "members") renderMembers();
+  if (STATE.tab === "prayers") renderPrayers();
+  if (STATE.tab === "dues") renderDues();
+}
+
+function renderMembers() {
+  var list = members().slice().sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+  var q = STATE.q.trim();
+  var hay = function (m) {
+    return [m.name, m.phone, digits(m.phone), m.address, m.bu, m.role, m.note]
+      .concat(prayersOf(m.id).map(function (p) { return p.content; })).join(" ").toLowerCase();
+  };
+  var filtered = list.filter(function (m) {
+    if (STATE.bu !== "전체" && m.bu !== STATE.bu) return false;
+    if (!q) return true;
+    return hay(m).indexOf(q.toLowerCase()) >= 0;
+  });
+
+  var upcoming = list.map(function (m) { return { m: m, b: nextBirthday(m.birthday) }; })
+    .filter(function (x) { return x.b && x.b.days <= 60; })
+    .sort(function (a, b) { return a.b.days - b.b.days; });
+
+  var chips = ["전체"].concat(BU_ORDER).filter(function (bu) {
+    return bu === "전체" || buMembers(bu).length > 0;
+  }).map(function (bu) {
+    return '<button class="chip' + (STATE.bu === bu ? " on" : "") + '" data-act="bu" data-bu="' + esc(bu) + '">' +
+      esc(bu) + ' <span class="n">' + buCount(bu) + "</span></button>";
+  }).join("");
+
+  var bdayHtml = "";
+  if (upcoming.length) {
+    bdayHtml = '<div class="bday-strip"><span class="label">🎂 다가오는 생일</span><div class="items">' +
+      upcoming.slice(0, 8).map(function (x) {
+        return '<button class="bday-chip" data-act="open" data-id="' + esc(x.m.id) + '"><b>' + esc(x.m.name) + "</b> " +
+          esc(mmdd(x.m.birthday)) + '<span class="d">' + (x.b.days === 0 ? "오늘" : "D-" + x.b.days) + "</span></button>";
+      }).join("") + "</div></div>";
+  }
+
+  var rows = filtered.map(function (m) {
+    var b = nextBirthday(m.birthday);
+    var pc = prayersOf(m.id).length;
+    var bPill = b
+      ? '<span class="pill-bday' + (b.days <= 30 ? " soon" : "") + '">🎂 ' + esc(mmdd(m.birthday)) +
+        (b.days <= 30 ? ' D-' + b.days : "") + "</span>"
+      : "";
+    var sub = [m.phone, m.address].filter(Boolean).join(" · ") || "연락처·주소 미입력";
+    return '<button class="member" data-act="open" data-id="' + esc(m.id) + '">' +
+      '<span class="avatar">' + esc((m.name || "?").slice(0, 1)) + "</span>" +
+      '<span class="m-main"><span class="m-name">' + esc(m.name) +
+      (m.role ? ' <span class="role">' + esc(m.role) + "</span>" : "") + "</span>" +
+      '<span class="m-sub">' + esc(sub) + "</span></span>" +
+      '<span class="m-side"><span class="badge ' + buClass(m.bu) + '">' + esc(m.bu) + "</span>" +
+      bPill + '<span class="pill-count">🙏 ' + pc + "</span></span></button>";
+  }).join("");
+
+  $("#view-members").innerHTML =
+    '<div class="toolbar">' +
+      '<div class="search"><span class="ico">🔍</span>' +
+        '<input id="q" type="search" placeholder="이름·전화번호·주소·부서·직분·기도제목 검색" value="' + esc(STATE.q) + '" autocomplete="off">' +
+        (STATE.q ? '<button class="clear" data-act="clear-q" aria-label="검색 지우기">✕</button>' : "") +
+      "</div>" +
+      '<div class="chips">' + chips +
+        '<span style="margin-left:auto"></span>' +
+        '<button class="btn tiny" data-act="new-member" style="padding:8px 13px;font-size:12.5px">＋ 신규 회원</button>' +
+      "</div>" +
+    "</div>" +
+    bdayHtml +
+    '<div class="card">' +
+      '<div class="card-head"><h2>회원 정보</h2><span class="count">' + filtered.length + " / " + members().length + "명</span></div>" +
+      (rows ? '<div class="member-list">' + rows + "</div>" : '<div class="empty">조건에 맞는 회원이 없습니다.</div>') +
+    "</div>";
+}
+
+function buClass(bu) {
+  return bu === "1부" ? "bu1" : bu === "2부" ? "bu2" : bu === "3부" ? "bu3" : "bu0";
+}
+
+function renderPrayers() {
+  var html = "";
+  BU_ORDER.forEach(function (bu) {
+    var list = buMembers(bu);
+    if (!list.length) return;
+    var filled = list.filter(function (m) { return prayersOf(m.id).length; }).length;
+    var rows = list.map(function (m) {
+      var ps = prayersOf(m.id);
+      var body = ps.length
+        ? ps.map(function (p, i) {
+            return '<div class="item"><span class="i">' + (i + 1) + "</span><span>" + esc(p.content) + "</span></div>";
+          }).join("")
+        : '<div class="none">기도제목이 아직 없습니다 <button class="btn tiny" data-act="open-prayer" data-id="' + esc(m.id) + '">＋ 채우기</button></div>';
+      return '<div class="bu-row">' +
+        '<div class="bu-who"><span class="nm" data-act="open" data-id="' + esc(m.id) + '">' + esc(m.name) + "</span>" +
+        (m.role ? '<span class="rl">' + esc(m.role) + "</span>" : "") + "</div>" +
+        '<div class="bu-pray">' + body + "</div>" +
+        '<div style="flex:none"><button class="tool" data-act="open" data-id="' + esc(m.id) + '" title="기도제목 수정">✏️</button></div>' +
+        "</div>";
+    }).join("");
+    html += '<div class="card bu-block">' +
+      '<div class="bu-head"><h3><span class="badge ' + buClass(bu) + '">' + esc(bu) + "</span> " + esc(bu) + " 기도제목</h3>" +
+        '<span class="stat">' + list.length + "명 · 작성 " + filled + "명</span>" +
+        '<span class="right"><button class="btn tiny" data-act="copy-bu" data-bu="' + esc(bu) + '">📋 한 번에 복사</button></span>' +
+      "</div>" + rows +
+      '<div class="bu-total"><span>🙏 ' + esc(bu) + " 기도제목 " + list.reduce(function (a, m) { return a + prayersOf(m.id).length; }, 0) + "건</span>" +
+      '<span style="margin-left:auto">카카오톡 공유용으로 복사할 수 있습니다</span></div>' +
+      "</div>";
+  });
+  $("#view-prayers").innerHTML = html ?
+    '<div class="chips" style="margin-bottom:12px"><button class="btn tiny" data-act="copy-all" style="padding:8px 13px">📋 전체 기도제목 복사</button>' +
+    '<span class="small muted" style="align-self:center">부별로 정리된 내용을 카카오톡에 붙여넣기 좋은 형식으로 복사합니다</span></div>' + html
+    : '<div class="card"><div class="empty">등록된 회원이 없습니다.</div></div>';
+}
+
+function renderDues() {
+  var list = members();
+  var totK = sum(list.map(function (m) { return m.dues; }));
+  var totS = sum(list.map(function (m) { return m.special; }));
+  var noK = list.filter(function (m) { return m.dues === null; }).length;
+  var noS = list.filter(function (m) { return m.special === null; }).length;
+
+  var bus = BU_ORDER.map(function (bu) {
+    var l = buMembers(bu);
+    return {
+      bu: bu, count: l.length,
+      k: sum(l.map(function (m) { return m.dues; })),
+      s: sum(l.map(function (m) { return m.special; })),
+      none: l.filter(function (m) { return m.dues === null || m.special === null; }).length
+    };
+  }).filter(function (b) { return b.count > 0; });
+
+  var max = Math.max.apply(null, [1].concat(bus.map(function (b) { return Math.max(b.k, b.s); })));
+  var bars = bus.map(function (b) {
+    return '<div class="bar-row"><span class="lab">' + esc(b.bu) + "</span>" +
+      '<span class="bar"><i class="b1" style="width:' + (b.k / max * 100).toFixed(1) + '%"></i><i class="b2" style="width:' + (b.s / max * 100).toFixed(1) + '%"></i></span>' +
+      '<span class="val">' + esc(money(b.k)) + " / " + esc(money(b.s)) + "</span></div>";
+  }).join("");
+
+  var rows = list.slice().sort(function (a, b) {
+    var d = BU_ORDER.indexOf(a.bu) - BU_ORDER.indexOf(b.bu);
+    return d !== 0 ? d : a.name.localeCompare(b.name, "ko");
+  }).map(function (m) {
+    var t = (m.dues || 0) + (m.special || 0);
+    return '<tr><td><span class="name-cell"><span class="badge ' + buClass(m.bu) + '">' + esc(m.bu) + "</span>" +
+      '<button class="tool" data-act="open" data-id="' + esc(m.id) + '" style="font-weight:650;color:var(--ink)">' + esc(m.name) + "</button></span></td>" +
+      '<td class="small muted">' + esc(m.role || "-") + "</td>" +
+      '<td class="num' + (m.dues === null ? " none" : "") + '">' + esc(money(m.dues)) + "</td>" +
+      '<td class="num' + (m.special === null ? " none" : "") + '">' + esc(money(m.special)) + "</td>" +
+      '<td class="num' + (t ? "" : " none") + '">' + esc(t ? money(t) : "미입력") + "</td></tr>";
+  }).join("");
+
+  $("#view-dues").innerHTML =
+    '<div class="stat-grid">' +
+      '<div class="stat primary"><div class="k">📊 월 작정 합계</div><div class="v">' + esc(money(totK + totS)) + '</div><div class="s">기관 + 특별</div></div>' +
+      '<div class="stat"><div class="k">🏛 기관회비</div><div class="v">' + esc(money(totK)) + '</div><div class="s">월 · 입력 ' + (list.length - noK) + "명</div></div>" +
+      '<div class="stat"><div class="k">✨ 특별회비</div><div class="v">' + esc(money(totS)) + '</div><div class="s">월 · 입력 ' + (list.length - noS) + "명</div></div>" +
+      '<div class="stat"><div class="k">🙏 등록 회원</div><div class="v">' + list.length + '명</div><div class="s">회비 미입력 ' + Math.max(noK, noS) + "명</div></div>" +
+    "</div>" +
+    '<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>부별 작정 현황</h2><span class="count">월 기준</span></div>' +
+      '<div class="card-body"><div class="bars">' + bars + "</div>" +
+      '<p class="small muted" style="margin:12px 0 0">진한 보라 = 기관회비 · 연한 보라 = 특별회비</p></div></div>' +
+    '<div class="card"><div class="card-head"><h2>회원별 회비</h2><span class="count">' + list.length + "명</span></div>" +
+      '<div class="table-wrap"><table class="dues"><thead><tr><th>이름</th><th>직분</th><th style="text-align:right">기관회비</th><th style="text-align:right">특별회비</th><th style="text-align:right">합계</th></tr></thead>' +
+      "<tbody>" + rows + "</tbody>" +
+      '<tfoot><tr><td colspan="2">합계</td><td class="num">' + esc(money(totK)) + '</td><td class="num">' + esc(money(totS)) + '</td><td class="num">' + esc(money(totK + totS)) + "</td></tr></tfoot></table></div>" +
+      '<div class="card-body"><p class="small muted" style="margin:0">"미입력"은 아직 작정액이 정해지지 않은 경우입니다. 회원 상세에서 바로 입력할 수 있습니다.</p></div></div>';
+}
+
+/* ── 상세/편집 모달 ───────────────────────────────── */
+function openModal(html) {
+  $("#modalRoot").innerHTML = '<div class="overlay" data-act="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + "</div></div>";
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  $("#modalRoot").innerHTML = "";
+  document.body.style.overflow = "";
+  STATE.detail = null;
+  STATE.editing = null;
+}
+
+function openDetail(id) {
+  var m = memberById(id);
+  if (!m) return;
+  STATE.detail = id;
+  STATE.editing = null;
+  var b = nextBirthday(m.birthday);
+  var ps = prayersOf(m.id);
+  var addr = m.address || "";
+  var tel = digits(m.phone);
+  var bdayText = m.birthday
+    ? esc(m.birthday) + (b ? " · 다음 생일 " + (b.days === 0 ? "오늘 🎂" : "D-" + b.days) : "")
+    : "미입력";
+
+  var quick = '<div class="quick">' +
+    (tel ? '<a class="qbtn" href="tel:' + esc(tel) + '"><span class="i">📞</span>전화</a>' : '<span class="qbtn" style="opacity:.45"><span class="i">📞</span>전화</span>') +
+    '<button class="qbtn" data-act="copy-address" data-id="' + esc(m.id) + '"' + (addr ? "" : ' disabled style="opacity:.45"') + '><span class="i">📋</span>주소 복사</button>' +
+    (addr ? '<a class="qbtn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/' + encodeURIComponent(addr) + '"><span class="i">🟢</span>네이버지도</a>' : '<span class="qbtn" style="opacity:.45"><span class="i">🟢</span>네이버지도</span>') +
+    (addr ? '<a class="qbtn" target="_blank" rel="noopener" href="https://map.kakao.com/?q=' + encodeURIComponent(addr) + '"><span class="i">🟡</span>카카오맵</a>' : '<span class="qbtn" style="opacity:.45"><span class="i">🟡</span>카카오맵</span>') +
+    "</div>";
+
+  var prayerHtml = ps.length ? ps.map(function (p, i) {
+    return '<li class="prayer" data-pid="' + esc(p.id) + '"><span class="idx">' + (i + 1) + "</span>" +
+      '<span class="text">' + esc(p.content) + "</span>" +
+      '<span class="tools"><button class="tool" data-act="p-edit" data-pid="' + esc(p.id) + '">수정</button>' +
+      '<button class="tool" data-act="p-del" data-pid="' + esc(p.id) + '">삭제</button></span></li>';
+  }).join("") : '<li class="empty" style="padding:16px;border:1px dashed #D6CDF6;border-radius:12px;background:#FCFBFF">아직 기도제목이 없습니다. 아래에서 첫 기도제목을 더해 주세요.</li>';
+
+  openModal(
+    '<div class="sheet-head"><div><h2>' + esc(m.name) + (m.role ? ' <span class="role">' + esc(m.role) + "</span>" : "") + "</h2>" +
+      '<div class="badges"><span class="badge ' + buClass(m.bu) + '">' + esc(m.bu) + "</span>" +
+      '<span class="small muted">회원번호 ' + esc(m.id) + "</span>" +
+      (m.updatedAt ? '<span class="small muted">· 수정 ' + esc(m.updatedAt) + "</span>" : "") + "</div></div>" +
+      '<button class="icon-btn close" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<div class="sheet-body">' + quick +
+      '<dl class="info">' +
+        "<div><dt>생일</dt><dd>" + bdayText + "</dd></div>" +
+        "<div><dt>전화번호</dt><dd>" + (tel ? '<a href="tel:' + esc(tel) + '">' + esc(m.phone) + "</a>" : '<span class="none">미입력</span>') + "</dd></div>" +
+        '<div class="wide"><dt>집주소</dt><dd' + (addr ? "" : ' class="none"') + ">" + (addr ? esc(addr) : "미입력") + "</dd></div>" +
+        "<div><dt>기관회비 (월)</dt><dd" + (m.dues === null ? ' class="none"' : "") + ">" + esc(money(m.dues)) + "</dd></div>" +
+        "<div><dt>특별회비 (월)</dt><dd" + (m.special === null ? ' class="none"' : "") + ">" + esc(money(m.special)) + "</dd></div>" +
+        '<div class="wide"><dt>비고</dt><dd' + (m.note ? "" : ' class="none"') + ">" + (m.note ? esc(m.note) : "없음") + "</dd></div>" +
+      "</dl>" +
+      '<div class="prayer-block"><div class="pb-head"><h3>🙏 기도제목</h3><span class="count">' + ps.length + "</span>" +
+        '<span class="right"><button class="btn tiny" data-act="p-add-open">＋ 기도제목 추가</button></span></div>' +
+        '<ul class="prayers" id="prayerList">' + prayerHtml + "</ul>" +
+        '<div class="add-box hidden" id="pAdd"><textarea id="pAddText" placeholder="기도제목을 입력해 주세요" maxlength="600"></textarea>' +
+          '<div class="row"><button class="btn ghost tiny" data-act="p-add-cancel">취소</button><button class="btn tiny" data-act="p-add-save" data-id="' + esc(m.id) + '">저장</button></div></div>' +
+      "</div></div>" +
+    '<div class="sheet-foot"><button class="btn ghost" data-act="edit-member" data-id="' + esc(m.id) + '">회원 정보 수정</button>' +
+      '<button class="btn tiny" data-act="copy-member" data-id="' + esc(m.id) + '" style="margin-left:auto">이 회원 정보 복사</button></div>'
+  );
+}
+
+function openMemberForm(id) {
+  var m = id ? memberById(id) : null;
+  STATE.editing = m ? m.id : "new";
+  var v = m || { name: "", bu: "미배정", role: "", birthday: "", phone: "", address: "", dues: null, special: null, note: "" };
+  var opts = BU_ORDER.map(function (bu) {
+    return '<option value="' + esc(bu) + '"' + (v.bu === bu ? " selected" : "") + ">" + esc(bu) + "</option>";
+  }).join("");
+  openModal(
+    '<div class="sheet-head"><div><h2>' + (m ? "회원 정보 수정" : "신규 회원 추가") + "</h2>" +
+      '<div class="badges"><span class="small muted">' + (m ? esc(m.name) + " · " + esc(m.id) : "새 회원을 명단에 더합니다") + "</span></div></div>" +
+      '<button class="icon-btn close" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<form class="sheet-body" id="memberForm" data-id="' + esc(m ? m.id : "") + '">' +
+      '<div class="form-grid">' +
+        '<label class="field"><span>이름 *</span><input name="name" required maxlength="40" value="' + esc(v.name) + '" placeholder="김영헌"></label>' +
+        '<label class="field"><span>부서</span><select name="bu">' + opts + "</select></label>" +
+        '<label class="field"><span>직분</span><input name="role" maxlength="40" value="' + esc(v.role) + '" placeholder="회장 / 부원 / 섬김회원"></label>' +
+        '<label class="field"><span>생일</span><input name="birthday" type="date" value="' + esc(v.birthday) + '"></label>' +
+        '<label class="field"><span>전화번호</span><input name="phone" maxlength="30" value="' + esc(v.phone) + '" placeholder="010-0000-0000" inputmode="tel"></label>' +
+        '<label class="field"><span>기관회비 (월, 원)</span><input name="dues" inputmode="numeric" value="' + (v.dues === null ? "" : esc(v.dues)) + '" placeholder="10000"></label>' +
+        '<label class="field"><span>특별회비 (월, 원)</span><input name="special" inputmode="numeric" value="' + (v.special === null ? "" : esc(v.special)) + '" placeholder="10000"></label>' +
+        '<label class="field wide"><span>집주소</span><input name="address" maxlength="300" value="' + esc(v.address) + '" placeholder="서울시 구로구 …"></label>' +
+        '<label class="field wide"><span>비고</span><textarea name="note" maxlength="300" placeholder="생일 표기 차이, 구번호 등">' + esc(v.note) + "</textarea></label>" +
+      "</div>" +
+      '<p class="form-note">회비를 비워 두면 "미입력"으로 표시됩니다. 생일은 달력에서 고르면 됩니다.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
+        '<button type="button" class="btn ghost" data-act="close">취소</button>' +
+        '<button type="submit" class="btn" id="memberSaveBtn">' + (m ? "저장" : "회원 추가") + "</button></div>" +
+    "</form>"
+  );
+  setTimeout(function () { var f = $("#memberForm"); if (f) f.querySelector('[name="name"]').focus(); }, 60);
+}
+
+function openCodeForm() {
+  openModal(
+    '<div class="sheet-head"><div><h2>비밀번호 변경</h2><div class="badges"><span class="small muted">모든 회원이 함께 쓰는 공용 비밀번호입니다</span></div></div>' +
+      '<button class="icon-btn close" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<form class="sheet-body" id="codeForm">' +
+      '<label class="field"><span>새 비밀번호 *</span><input name="n1" type="text" minlength="4" maxlength="64" required autocomplete="new-password" placeholder="4자 이상"></label>' +
+      '<label class="field"><span>새 비밀번호 확인 *</span><input name="n2" type="text" minlength="4" maxlength="64" required autocomplete="new-password"></label>' +
+      '<p class="form-note">바꾸면 지금까지 저장된 기기에서는 다시 입력해야 합니다. 새 비밀번호는 회원들에게 따로 알려 주세요.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
+        '<button type="button" class="btn ghost" data-act="close">취소</button>' +
+        '<button type="submit" class="btn">변경</button></div>' +
+    "</form>"
+  );
+  setTimeout(function () { var f = $("#codeForm"); if (f) f.querySelector('[name="n1"]').focus(); }, 60);
+}
+
+/* ── 복사 텍스트 ─────────────────────────────────── */
+function buText(bu) {
+  var list = buMembers(bu);
+  var lines = ["🙏 제52남전도회 " + bu + " 기도제목", ""];
+  var empty = [];
+  list.forEach(function (m) {
+    var ps = prayersOf(m.id);
+    if (!ps.length) { empty.push(m.name); return; }
+    lines.push("▪ " + m.name + (m.role ? " (" + m.role + ")" : ""));
+    ps.forEach(function (p, i) { lines.push((i + 1) + ". " + p.content); });
+    lines.push("");
+  });
+  if (empty.length) lines.push("(기도제목 준비 중: " + empty.join(", ") + ")");
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function memberText(m) {
+  var ps = prayersOf(m.id);
+  var lines = ["👤 " + m.name + (m.role ? " (" + m.bu + " " + m.role + ")" : " (" + m.bu + ")")];
+  if (m.phone) lines.push("📞 " + m.phone);
+  if (m.address) lines.push("🏠 " + m.address);
+  if (m.birthday) lines.push("🎂 " + m.birthday);
+  lines.push("💰 기관 " + money(m.dues) + " / 특별 " + money(m.special));
+  if (m.note) lines.push("📝 " + m.note);
+  if (ps.length) { lines.push("", "🙏 기도제목"); ps.forEach(function (p, i) { lines.push((i + 1) + ". " + p.content); }); }
+  return lines.join("\n");
+}
+
+/* ── 동작 ─────────────────────────────────────────── */
+async function doLogin(code) {
+  STATE.code = code;
+  $("#lockBtn").disabled = true;
+  $("#lockMsg").textContent = "";
+  try {
+    var data = await api("data");
+    STATE.data = data;
+    localStorage.setItem(CODE_KEY, code);
+    $("#lock").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    $("#lockCode").value = "";
+    render();
+  } catch (err) {
+    STATE.code = "";
+    $("#lockMsg").textContent = err.message;
+    if (/비밀번호/.test(err.message)) localStorage.removeItem(CODE_KEY);
+  } finally {
+    $("#lockBtn").disabled = false;
+  }
+}
+
+function showLock(msg) {
+  STATE.data = null;
+  STATE.code = "";
+  $("#app").classList.add("hidden");
+  $("#lock").classList.remove("hidden");
+  $("#lockMsg").textContent = msg || "";
+  setTimeout(function () { $("#lockCode").focus(); }, 80);
+}
+
+document.addEventListener("submit", async function (e) {
+  var form = e.target;
+
+  if (form.id === "lockForm") {
+    e.preventDefault();
+    var code = $("#lockCode").value.trim();
+    if (!code) { $("#lockMsg").textContent = "비밀번호를 입력해 주세요."; return; }
+    await doLogin(code);
+    return;
+  }
+
+  if (form.id === "memberForm") {
+    e.preventDefault();
+    if (STATE.busy) return;
+    var fd = new FormData(form);
+    var payload = {
+      id: form.getAttribute("data-id") || "",
+      name: String(fd.get("name") || "").trim(),
+      bu: String(fd.get("bu") || "미배정"),
+      role: String(fd.get("role") || "").trim(),
+      birthday: String(fd.get("birthday") || ""),
+      phone: String(fd.get("phone") || "").trim(),
+      address: String(fd.get("address") || "").trim(),
+      dues: String(fd.get("dues") || "").replace(/[^0-9]/g, ""),
+      special: String(fd.get("special") || "").replace(/[^0-9]/g, ""),
+      note: String(fd.get("note") || "").trim()
+    };
+    payload.dues = payload.dues === "" ? null : Number(payload.dues);
+    payload.special = payload.special === "" ? null : Number(payload.special);
+    var btn = $("#memberSaveBtn");
+    STATE.busy = true; btn.disabled = true; btn.textContent = "저장 중…";
+    try {
+      var saved = await api("memberSave", { member: payload });
+      STATE.data = await api("data");
+      render();
+      toast(payload.id ? "회원 정보를 저장했습니다" : "새 회원을 추가했습니다");
+      openDetail(saved.id);
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false; btn.textContent = payload.id ? "저장" : "회원 추가";
+    } finally {
+      STATE.busy = false;
+    }
+    return;
+  }
+
+  if (form.id === "codeForm") {
+    e.preventDefault();
+    var n1 = form.querySelector('[name="n1"]').value.trim();
+    var n2 = form.querySelector('[name="n2"]').value.trim();
+    if (n1.length < 4) { toast("새 비밀번호는 4자 이상으로 정해 주세요"); return; }
+    if (n1 !== n2) { toast("새 비밀번호가 서로 다릅니다"); return; }
+    try {
+      await api("codeChange", { newCode: n1, code: STATE.code });
+      STATE.code = n1;
+      localStorage.setItem(CODE_KEY, n1);
+      closeModal();
+      toast("비밀번호를 바꿨습니다");
+    } catch (err) { toast(err.message); }
+  }
+});
+
+document.addEventListener("click", async function (e) {
+  var t = e.target.closest("[data-act]");
+  if (!t) return;
+  var act = t.getAttribute("data-act");
+
+  if (act === "overlay") {
+    if (e.target === t) closeModal();
+    return;
+  }
+  if (act === "reset") { showLock(""); return; }
+  if (act === "bu") { STATE.bu = t.getAttribute("data-bu"); renderMembers(); return; }
+  if (act === "open") { openDetail(t.getAttribute("data-id")); return; }
+  if (act === "close") { closeModal(); return; }
+  if (act === "new-member") { openMemberForm(null); return; }
+  if (act === "edit-member") { openMemberForm(t.getAttribute("data-id")); return; }
+  if (act === "clear-q") { STATE.q = ""; renderMembers(); var i = $("#q"); if (i) i.focus(); return; }
+  if (act === "open-prayer") {
+    openDetail(t.getAttribute("data-id"));
+    setTimeout(function () {
+      var box = $("#pAdd"); if (box) { box.classList.remove("hidden"); var ta = $("#pAddText"); if (ta) ta.focus(); }
+    }, 120);
+    return;
+  }
+  if (act === "copy-address") {
+    var m = memberById(t.getAttribute("data-id"));
+    if (!m || !m.address) { toast("주소가 입력되어 있지 않습니다"); return; }
+    await copyText(m.address);
+    toast("주소를 복사했습니다");
+    return;
+  }
+  if (act === "copy-member") {
+    var mm = memberById(t.getAttribute("data-id"));
+    if (!mm) return;
+    await copyText(memberText(mm));
+    toast("회원 정보를 복사했습니다");
+    return;
+  }
+  if (act === "copy-bu") {
+    await copyText(buText(t.getAttribute("data-bu")));
+    toast(t.getAttribute("data-bu") + " 기도제목을 복사했습니다");
+    return;
+  }
+  if (act === "copy-all") {
+    var all = BU_ORDER.filter(function (bu) { return buMembers(bu).length; })
+      .map(function (bu) { return buText(bu); }).join("\n\n");
+    await copyText(all);
+    toast("전체 기도제목을 복사했습니다");
+    return;
+  }
+  if (act === "p-add-open") {
+    var box = $("#pAdd");
+    if (box) { box.classList.remove("hidden"); var ta = $("#pAddText"); if (ta) ta.focus(); }
+    return;
+  }
+  if (act === "p-add-cancel") {
+    var b2 = $("#pAdd"); if (b2) { b2.classList.add("hidden"); }
+    var t2 = $("#pAddText"); if (t2) t2.value = "";
+    return;
+  }
+  if (act === "p-add-save") {
+    var memberId = t.getAttribute("data-id");
+    var content = ($("#pAddText") && $("#pAddText").value || "").trim();
+    if (!content) { toast("기도제목 내용을 입력해 주세요"); return; }
+    t.disabled = true;
+    try {
+      await api("prayerAdd", { memberId: memberId, content: content });
+      STATE.data = await api("data");
+      render(); openDetail(memberId);
+      toast("기도제목을 추가했습니다");
+    } catch (err) { toast(err.message); t.disabled = false; }
+    return;
+  }
+  if (act === "p-edit") {
+    var li = t.closest(".prayer");
+    var pid = t.getAttribute("data-pid");
+    var p = prayers().filter(function (x) { return x.id === pid; })[0];
+    if (!li || !p) return;
+    li.dataset.orig = li.innerHTML;
+    li.innerHTML = '<div class="prayer-edit"><textarea>' + esc(p.content) + '</textarea>' +
+      '<div class="row"><button class="btn ghost tiny" data-act="p-edit-cancel">취소</button>' +
+      '<button class="btn tiny" data-act="p-edit-save" data-pid="' + esc(pid) + '">저장</button></div></div>';
+    li.querySelector("textarea").focus();
+    return;
+  }
+  if (act === "p-edit-cancel") {
+    var li2 = t.closest(".prayer");
+    if (li2 && li2.dataset.orig) { li2.innerHTML = li2.dataset.orig; delete li2.dataset.orig; }
+    return;
+  }
+  if (act === "p-edit-save") {
+    var pid2 = t.getAttribute("data-pid");
+    var li3 = t.closest(".prayer");
+    var val = li3 ? li3.querySelector("textarea").value.trim() : "";
+    if (!val) { toast("기도제목 내용을 입력해 주세요"); return; }
+    var mid = STATE.detail;
+    t.disabled = true;
+    try {
+      await api("prayerUpdate", { id: pid2, content: val });
+      STATE.data = await api("data");
+      render(); if (mid) openDetail(mid);
+      toast("기도제목을 수정했습니다");
+    } catch (err) { toast(err.message); t.disabled = false; }
+    return;
+  }
+  if (act === "p-del") {
+    var pid3 = t.getAttribute("data-pid");
+    if (!confirm("이 기도제목을 삭제할까요?\n삭제한 내용은 되살릴 수 없습니다.")) return;
+    var mid2 = STATE.detail;
+    t.disabled = true;
+    try {
+      await api("prayerDelete", { id: pid3 });
+      STATE.data = await api("data");
+      render(); if (mid2) openDetail(mid2);
+      toast("기도제목을 삭제했습니다");
+    } catch (err) { toast(err.message); t.disabled = false; }
+    return;
+  }
+});
+
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "q") {
+    STATE.q = e.target.value;
+    clearTimeout(window.__qt);
+    window.__qt = setTimeout(function () {
+      var pos = e.target.selectionStart;
+      renderMembers();
+      var i = $("#q");
+      if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (err) {} }
+    }, 140);
+  }
+});
+
+document.getElementById("tabs").addEventListener("click", function (e) {
+  var t = e.target.closest(".tab");
+  if (!t) return;
+  STATE.tab = t.getAttribute("data-tab");
+  render();
+});
+
+$("#reloadBtn").addEventListener("click", function () {
+  reload().catch(function (err) { toast(err.message); });
+});
+$("#logoutBtn").addEventListener("click", function () {
+  localStorage.removeItem(CODE_KEY);
+  closeModal();
+  showLock("나왔습니다. 다시 들어오려면 비밀번호를 입력해 주세요.");
+});
+$("#codeBtn").addEventListener("click", function () { openCodeForm(); });
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && $("#modalRoot").innerHTML) closeModal();
+});
+
+/* 시작 */
+(function boot() {
+  var saved = "";
+  try { saved = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
+  if (saved) {
+    doLogin(saved);
+  } else {
+    setTimeout(function () { $("#lockCode").focus(); }, 120);
+  }
+})();
+</script>
+</body>
+</html>
