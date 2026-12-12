@@ -723,14 +723,37 @@ function memberText(m) {
 }
 
 /* ── 동작 ─────────────────────────────────────────── */
-async function doLogin(code) {
+function saveCode(code) {
+  try { localStorage.setItem(CODE_KEY, code); } catch (e) {}
+  try {
+    document.cookie = "men52_code=" + encodeURIComponent(code) + "; path=/; max-age=31536000; SameSite=Lax";
+  } catch (e) {}
+}
+function loadCode() {
+  var v = "";
+  try { v = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
+  if (v) return v;
+  try {
+    var m = document.cookie.match(/(?:^|;\s*)men52_code=([^;]+)/);
+    if (m) return decodeURIComponent(m[1]);
+  } catch (e) {}
+  return "";
+}
+function clearCode() {
+  try { localStorage.removeItem(CODE_KEY); } catch (e) {}
+  try { document.cookie = "men52_code=; path=/; max-age=0; SameSite=Lax"; } catch (e) {}
+}
+
+async function doLogin(code, isAuto) {
   STATE.code = code;
   $("#lockBtn").disabled = true;
-  $("#lockMsg").textContent = "";
+  $("#lockBtn").textContent = isAuto ? "자동 로그인 중..." : "확인 중...";
+  $("#lockMsg").textContent = isAuto ? "저장된 로그인 정보로 들어가는 중이에요…" : "";
+  if (isAuto) $("#lockCode").value = code;
   try {
     var data = await api("data");
     STATE.data = data;
-    localStorage.setItem(CODE_KEY, code);
+    saveCode(code);
     $("#lock").classList.add("hidden");
     $("#app").classList.remove("hidden");
     $("#lockCode").value = "";
@@ -738,9 +761,13 @@ async function doLogin(code) {
   } catch (err) {
     STATE.code = "";
     $("#lockMsg").textContent = err.message;
-    if (/비밀번호/.test(err.message)) localStorage.removeItem(CODE_KEY);
+    if (/비밀번호/.test(err.message)) {
+      clearCode();
+      $("#lockCode").value = "";
+    }
   } finally {
     $("#lockBtn").disabled = false;
+    $("#lockBtn").textContent = "들어가기";
   }
 }
 
@@ -804,7 +831,7 @@ document.addEventListener("submit", async function (e) {
     try {
       await api("codeChange", { newCode: n1, code: STATE.code });
       STATE.code = n1;
-      localStorage.setItem(CODE_KEY, n1);
+      saveCode(n1);
       closeModal();
       toast("비밀번호를 바꿨습니다");
     } catch (err) { toast(err.message); }
@@ -961,7 +988,7 @@ $("#reloadBtn").addEventListener("click", function () {
   reload().catch(function (err) { toast(err.message); });
 });
 $("#logoutBtn").addEventListener("click", function () {
-  localStorage.removeItem(CODE_KEY);
+  clearCode();
   closeModal();
   showLock("나왔습니다. 다시 들어오려면 비밀번호를 입력해 주세요.");
 });
@@ -973,10 +1000,9 @@ document.addEventListener("keydown", function (e) {
 
 /* 시작 */
 (function boot() {
-  var saved = "";
-  try { saved = localStorage.getItem(CODE_KEY) || ""; } catch (e) {}
+  var saved = loadCode();
   if (saved) {
-    doLogin(saved);
+    doLogin(saved, true);
   } else {
     setTimeout(function () { $("#lockCode").focus(); }, 120);
   }
