@@ -752,7 +752,7 @@ function openMemberForm(id) {
       '<button class="icon-btn close" data-act="close" aria-label="닫기">✕</button></div>' +
     '<form class="sheet-body" id="memberForm" data-id="' + esc(m ? m.id : "") + '">' +
       '<div class="form-grid">' +
-        '<label class="field"><span>이름 *</span><input name="name" required maxlength="40" value="' + esc(v.name) + '" placeholder="김영헌"></label>' +
+        '<label class="field"><span>이름 *</span><input name="name" required maxlength="40" value="' + esc(v.name) + '" placeholder="성함"></label>' +
         '<label class="field"><span>부서</span><select name="bu">' + opts + "</select></label>" +
         '<label class="field"><span>직분</span><input name="role" maxlength="40" value="' + esc(v.role) + '" placeholder="회장 / 부원 / 섬김회원"></label>' +
         '<label class="field"><span>생일</span><input name="birthday" type="date" value="' + esc(v.birthday) + '"></label>' +
