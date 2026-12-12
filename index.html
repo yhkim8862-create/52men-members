@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5E4DB2">
 <title>제52남전도회 회원·기도제목 관리</title>
-<meta name="description" content="제52남전도회 회원 정보와 부별 기도제목, 회비 작정 현황을 관리하는 전용 화면입니다.">
+<meta name="description" content="제52남전도회 회원 정보와 부별 기도제목을 관리하는 전용 화면입니다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235E4DB2'/><text x='32' y='43' font-size='30' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'>52</text></svg>">
 <style>
 :root{
@@ -277,33 +277,6 @@ textarea{resize:vertical;min-height:84px;line-height:1.6}
 .bu-pray .none .btn.tiny{color:var(--primary);background:var(--soft)}
 .bu-total{display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--card-2);border-top:1px solid var(--line-2);font-size:12px;color:var(--muted);font-weight:600}
 
-/* dues */
-.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow-sm)}
-.stat .k{font-size:11.5px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:5px}
-.stat .v{font-size:19px;font-weight:780;letter-spacing:-.6px;margin-top:6px}
-.stat .s{font-size:11.5px;color:var(--muted);margin-top:2px}
-.stat.primary{background:linear-gradient(140deg,var(--primary),var(--accent));border-color:transparent;color:#fff;box-shadow:0 14px 30px rgba(94,77,178,.28)}
-.stat.primary .k,.stat.primary .s{color:rgba(255,255,255,.82)}
-.bars{display:flex;flex-direction:column;gap:12px}
-.bar-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}
-.bar-row .lab{font-size:12.5px;font-weight:650;color:var(--ink-2)}
-.bar{height:12px;border-radius:999px;background:var(--soft-2);overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
-.bar .b1{background:linear-gradient(90deg,#7B68EE,#5E4DB2)}
-.bar .b2{background:linear-gradient(90deg,#B9ADF2,#8C7BE4)}
-.bar-row .val{font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.dues{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
-table.dues th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card-2)}
-table.dues td{padding:10px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
-table.dues tr:last-child td{border-bottom:0}
-table.dues td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-table.dues td.none{color:#A29DB6}
-table.dues tfoot td{font-weight:750;background:var(--card-2);border-top:1px solid var(--line)}
-.name-cell{display:flex;align-items:center;gap:8px}
-.name-cell .badge{flex:none}
-
 .toast{
   position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:90;opacity:0;pointer-events:none;
   background:#2A2440;color:#fff;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:600;
@@ -313,7 +286,6 @@ table.dues tfoot td{font-weight:750;background:var(--card-2);border-top:1px soli
 .footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
 
 @media (max-width:720px){
-  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .quick{grid-template-columns:repeat(4,minmax(0,1fr))}
   .member{padding:12px 14px;gap:10px}
   .member .m-side .pill-count{display:none}
@@ -383,12 +355,10 @@ table.dues tfoot td{font-weight:750;background:var(--card-2);border-top:1px soli
     <nav class="tabs" id="tabs">
       <button class="tab on" data-tab="members">👥 회원 관리 <span class="n" id="nMembers">0</span></button>
       <button class="tab" data-tab="prayers">🙏 부별 기도제목</button>
-      <button class="tab" data-tab="dues">💰 회비 현황</button>
     </nav>
 
     <section id="view-members"></section>
     <section id="view-prayers" class="hidden"></section>
-    <section id="view-dues" class="hidden"></section>
 
     <p class="footer" id="footer"></p>
   </main>
@@ -414,8 +384,6 @@ function esc(v) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function money(n) { return n === null || n === undefined ? "미입력" : Number(n).toLocaleString("ko-KR") + "원"; }
-function sum(arr) { return arr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0); }
 function todayKST() {
   var s = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   var p = s.split("-");
@@ -501,16 +469,14 @@ function render() {
   $("#nMembers").textContent = String(meta.memberCount || members().length);
   $("#sync").textContent = (meta.stamp ? meta.stamp.slice(5) : "") + " 기준";
   $("#footer").innerHTML = "제52남전도회 회원·기도제목 관리 · 회원 정보는 전용 Google Sheets에 저장됩니다" +
-    "<br>화면 v1.0" + (meta.stamp ? " · 데이터 " + esc(meta.stamp) + " 기준" : "");
+    "<br>화면 v1.1" + (meta.stamp ? " · 데이터 " + esc(meta.stamp) + " 기준" : "");
   document.querySelectorAll(".tab").forEach(function (t) {
     t.classList.toggle("on", t.getAttribute("data-tab") === STATE.tab);
   });
   $("#view-members").classList.toggle("hidden", STATE.tab !== "members");
   $("#view-prayers").classList.toggle("hidden", STATE.tab !== "prayers");
-  $("#view-dues").classList.toggle("hidden", STATE.tab !== "dues");
   if (STATE.tab === "members") renderMembers();
   if (STATE.tab === "prayers") renderPrayers();
-  if (STATE.tab === "dues") renderDues();
 }
 
 function renderMembers() {
@@ -620,60 +586,6 @@ function renderPrayers() {
     : '<div class="card"><div class="empty">등록된 회원이 없습니다.</div></div>';
 }
 
-function renderDues() {
-  var list = members();
-  var totK = sum(list.map(function (m) { return m.dues; }));
-  var totS = sum(list.map(function (m) { return m.special; }));
-  var noK = list.filter(function (m) { return m.dues === null; }).length;
-  var noS = list.filter(function (m) { return m.special === null; }).length;
-
-  var bus = BU_ORDER.map(function (bu) {
-    var l = buMembers(bu);
-    return {
-      bu: bu, count: l.length,
-      k: sum(l.map(function (m) { return m.dues; })),
-      s: sum(l.map(function (m) { return m.special; })),
-      none: l.filter(function (m) { return m.dues === null || m.special === null; }).length
-    };
-  }).filter(function (b) { return b.count > 0; });
-
-  var max = Math.max.apply(null, [1].concat(bus.map(function (b) { return Math.max(b.k, b.s); })));
-  var bars = bus.map(function (b) {
-    return '<div class="bar-row"><span class="lab">' + esc(b.bu) + "</span>" +
-      '<span class="bar"><i class="b1" style="width:' + (b.k / max * 100).toFixed(1) + '%"></i><i class="b2" style="width:' + (b.s / max * 100).toFixed(1) + '%"></i></span>' +
-      '<span class="val">' + esc(money(b.k)) + " / " + esc(money(b.s)) + "</span></div>";
-  }).join("");
-
-  var rows = list.slice().sort(function (a, b) {
-    var d = BU_ORDER.indexOf(a.bu) - BU_ORDER.indexOf(b.bu);
-    return d !== 0 ? d : a.name.localeCompare(b.name, "ko");
-  }).map(function (m) {
-    var t = (m.dues || 0) + (m.special || 0);
-    return '<tr><td><span class="name-cell"><span class="badge ' + buClass(m.bu) + '">' + esc(m.bu) + "</span>" +
-      '<button class="tool" data-act="open" data-id="' + esc(m.id) + '" style="font-weight:650;color:var(--ink)">' + esc(m.name) + "</button></span></td>" +
-      '<td class="small muted">' + esc(m.role || "-") + "</td>" +
-      '<td class="num' + (m.dues === null ? " none" : "") + '">' + esc(money(m.dues)) + "</td>" +
-      '<td class="num' + (m.special === null ? " none" : "") + '">' + esc(money(m.special)) + "</td>" +
-      '<td class="num' + (t ? "" : " none") + '">' + esc(t ? money(t) : "미입력") + "</td></tr>";
-  }).join("");
-
-  $("#view-dues").innerHTML =
-    '<div class="stat-grid">' +
-      '<div class="stat primary"><div class="k">📊 월 작정 합계</div><div class="v">' + esc(money(totK + totS)) + '</div><div class="s">기관 + 특별</div></div>' +
-      '<div class="stat"><div class="k">🏛 기관회비</div><div class="v">' + esc(money(totK)) + '</div><div class="s">월 · 입력 ' + (list.length - noK) + "명</div></div>" +
-      '<div class="stat"><div class="k">✨ 특별회비</div><div class="v">' + esc(money(totS)) + '</div><div class="s">월 · 입력 ' + (list.length - noS) + "명</div></div>" +
-      '<div class="stat"><div class="k">🙏 등록 회원</div><div class="v">' + list.length + '명</div><div class="s">회비 미입력 ' + Math.max(noK, noS) + "명</div></div>" +
-    "</div>" +
-    '<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>부별 작정 현황</h2><span class="count">월 기준</span></div>' +
-      '<div class="card-body"><div class="bars">' + bars + "</div>" +
-      '<p class="small muted" style="margin:12px 0 0">진한 보라 = 기관회비 · 연한 보라 = 특별회비</p></div></div>' +
-    '<div class="card"><div class="card-head"><h2>회원별 회비</h2><span class="count">' + list.length + "명</span></div>" +
-      '<div class="table-wrap"><table class="dues"><thead><tr><th>이름</th><th>직분</th><th style="text-align:right">기관회비</th><th style="text-align:right">특별회비</th><th style="text-align:right">합계</th></tr></thead>' +
-      "<tbody>" + rows + "</tbody>" +
-      '<tfoot><tr><td colspan="2">합계</td><td class="num">' + esc(money(totK)) + '</td><td class="num">' + esc(money(totS)) + '</td><td class="num">' + esc(money(totK + totS)) + "</td></tr></tfoot></table></div>" +
-      '<div class="card-body"><p class="small muted" style="margin:0">"미입력"은 아직 작정액이 정해지지 않은 경우입니다. 회원 상세에서 바로 입력할 수 있습니다.</p></div></div>';
-}
-
 /* ── 상세/편집 모달 ───────────────────────────────── */
 function openModal(html) {
   $("#modalRoot").innerHTML = '<div class="overlay" data-act="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + "</div></div>";
@@ -724,9 +636,8 @@ function openDetail(id) {
         "<div><dt>생일</dt><dd>" + bdayText + "</dd></div>" +
         "<div><dt>전화번호</dt><dd>" + (tel ? '<a href="tel:' + esc(tel) + '">' + esc(m.phone) + "</a>" : '<span class="none">미입력</span>') + "</dd></div>" +
         '<div class="wide"><dt>집주소</dt><dd' + (addr ? "" : ' class="none"') + ">" + (addr ? esc(addr) : "미입력") + "</dd></div>" +
-        "<div><dt>기관회비 (월)</dt><dd" + (m.dues === null ? ' class="none"' : "") + ">" + esc(money(m.dues)) + "</dd></div>" +
-        "<div><dt>특별회비 (월)</dt><dd" + (m.special === null ? ' class="none"' : "") + ">" + esc(money(m.special)) + "</dd></div>" +
-        '<div class="wide"><dt>비고</dt><dd' + (m.note ? "" : ' class="none"') + ">" + (m.note ? esc(m.note) : "없음") + "</dd></div>" +
+        '<div class="wide"><dt>비고</dt><dd' + (m.note ? "" : ' class="none"') + ">" + (m.note ? esc(m.note) +
+          ' <button class="tool" data-act="copy-note" data-id="' + esc(m.id) + '">📋 복사</button>' : "없음") + "</dd></div>" +
       "</dl>" +
       '<div class="prayer-block"><div class="pb-head"><h3>🙏 기도제목</h3><span class="count">' + ps.length + "</span>" +
         '<span class="right"><button class="btn tiny" data-act="p-add-open">＋ 기도제목 추가</button></span></div>' +
@@ -742,7 +653,7 @@ function openDetail(id) {
 function openMemberForm(id) {
   var m = id ? memberById(id) : null;
   STATE.editing = m ? m.id : "new";
-  var v = m || { name: "", bu: "미배정", role: "", birthday: "", phone: "", address: "", dues: null, special: null, note: "" };
+  var v = m || { name: "", bu: "미배정", role: "", birthday: "", phone: "", address: "", note: "" };
   var opts = BU_ORDER.map(function (bu) {
     return '<option value="' + esc(bu) + '"' + (v.bu === bu ? " selected" : "") + ">" + esc(bu) + "</option>";
   }).join("");
@@ -757,12 +668,10 @@ function openMemberForm(id) {
         '<label class="field"><span>직분</span><input name="role" maxlength="40" value="' + esc(v.role) + '" placeholder="회장 / 부원 / 섬김회원"></label>' +
         '<label class="field"><span>생일</span><input name="birthday" type="date" value="' + esc(v.birthday) + '"></label>' +
         '<label class="field"><span>전화번호</span><input name="phone" maxlength="30" value="' + esc(v.phone) + '" placeholder="010-0000-0000" inputmode="tel"></label>' +
-        '<label class="field"><span>기관회비 (월, 원)</span><input name="dues" inputmode="numeric" value="' + (v.dues === null ? "" : esc(v.dues)) + '" placeholder="10000"></label>' +
-        '<label class="field"><span>특별회비 (월, 원)</span><input name="special" inputmode="numeric" value="' + (v.special === null ? "" : esc(v.special)) + '" placeholder="10000"></label>' +
         '<label class="field wide"><span>집주소</span><input name="address" maxlength="300" value="' + esc(v.address) + '" placeholder="서울시 구로구 …"></label>' +
-        '<label class="field wide"><span>비고</span><textarea name="note" maxlength="300" placeholder="생일 표기 차이, 구번호 등">' + esc(v.note) + "</textarea></label>" +
+        '<label class="field wide"><span>비고</span><textarea name="note" maxlength="300" placeholder="생일 표기 차이, 구번호, 공동현관 비번 등">' + esc(v.note) + "</textarea></label>" +
       "</div>" +
-      '<p class="form-note">회비를 비워 두면 "미입력"으로 표시됩니다. 생일은 달력에서 고르면 됩니다.</p>' +
+      '<p class="form-note">생일은 달력에서 고르면 됩니다. 비고란에 공동현관 비번처럼 자주 쓰는 정보를 적어 두면 상세 화면에서 바로 복사할 수 있습니다.</p>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">' +
         '<button type="button" class="btn ghost" data-act="close">취소</button>' +
         '<button type="submit" class="btn" id="memberSaveBtn">' + (m ? "저장" : "회원 추가") + "</button></div>" +
@@ -808,7 +717,6 @@ function memberText(m) {
   if (m.phone) lines.push("📞 " + m.phone);
   if (m.address) lines.push("🏠 " + m.address);
   if (m.birthday) lines.push("🎂 " + m.birthday);
-  lines.push("💰 기관 " + money(m.dues) + " / 특별 " + money(m.special));
   if (m.note) lines.push("📝 " + m.note);
   if (ps.length) { lines.push("", "🙏 기도제목"); ps.forEach(function (p, i) { lines.push((i + 1) + ". " + p.content); }); }
   return lines.join("\n");
@@ -868,12 +776,8 @@ document.addEventListener("submit", async function (e) {
       birthday: String(fd.get("birthday") || ""),
       phone: String(fd.get("phone") || "").trim(),
       address: String(fd.get("address") || "").trim(),
-      dues: String(fd.get("dues") || "").replace(/[^0-9]/g, ""),
-      special: String(fd.get("special") || "").replace(/[^0-9]/g, ""),
       note: String(fd.get("note") || "").trim()
     };
-    payload.dues = payload.dues === "" ? null : Number(payload.dues);
-    payload.special = payload.special === "" ? null : Number(payload.special);
     var btn = $("#memberSaveBtn");
     STATE.busy = true; btn.disabled = true; btn.textContent = "저장 중…";
     try {
@@ -935,6 +839,13 @@ document.addEventListener("click", async function (e) {
     if (!m || !m.address) { toast("주소가 입력되어 있지 않습니다"); return; }
     await copyText(m.address);
     toast("주소를 복사했습니다");
+    return;
+  }
+  if (act === "copy-note") {
+    var mn = memberById(t.getAttribute("data-id"));
+    if (!mn || !mn.note) { toast("비고에 적힌 내용이 없습니다"); return; }
+    await copyText(mn.note);
+    toast("비고를 복사했습니다");
     return;
   }
   if (act === "copy-member") {
